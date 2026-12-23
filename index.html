@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Dominoes — Pass-and-Play Double-Six</title>
+  <meta name="description" content="Modern, mobile-first client-only Dominoes. Double-six draw and block rules, 2 or 4 players pass-and-play with hidden hands, match scoring to 100 — no account, plays offline." />
+  <meta name="theme-color" content="#0F172A" />
+  <link rel="icon" href="favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="src/styles/tokens.css?v=20261223-dom001" />
+  <link rel="stylesheet" href="src/styles/app.css?v=20261223-dom001" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Dominoes" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"><i class="mini-dom"></i></span>
+        <div><div class="brand-name">Dominoes</div><div class="brand-sub">Double-six, hidden hands</div></div>
+      </div>
+      <div class="topbar-actions">
+        <button id="stats-btn" class="icon-btn" aria-label="Statistics" title="Statistics">▦</button>
+        <button id="rules-btn" class="icon-btn" aria-label="How to play" title="How to play">?</button>
+        <button id="theme-btn" class="icon-btn" aria-label="Cycle theme" title="Theme">◐</button>
+        <button id="sound-btn" class="icon-btn" aria-label="Toggle sound" title="Sound">♪</button>
+      </div>
+    </header>
+
+    <section class="scoreboard" id="scoreboard" aria-label="Match score"></section>
+    <div class="turn-label" id="turn-label" role="status"></div>
+
+    <section class="board-wrap" aria-label="Domino chain">
+      <div class="end-row">
+        <button id="play-left" class="end-btn" disabled>◀ Left end</button>
+        <span class="boneyard" id="boneyard-label"></span>
+        <button id="play-right" class="end-btn" disabled>Right end ▶</button>
+      </div>
+      <div class="chain" id="chain"></div>
+      <p class="hint" id="hint"></p>
+    </section>
+
+    <section class="hand-wrap" aria-label="Your hand">
+      <div class="hand-head"><span id="hand-title">Hand</span><span id="hand-pips"></span></div>
+      <div class="hand" id="hand"></div>
+      <div class="actions">
+        <button id="draw-btn" class="btn primary" hidden>Draw from boneyard</button>
+        <button id="pass-btn" class="btn primary" hidden>Pass</button>
+        <button id="undo-btn" class="btn" hidden>Undo</button>
+        <button id="new-btn" class="btn">New match</button>
+      </div>
+    </section>
+
+    <details class="log-wrap"><summary>Match log</summary><ol id="log" reversed></ol></details>
+    <footer class="foot">Client-only · saves on this device · works offline once installed</footer>
+  </div>
+
+  <div class="overlay" id="pass-overlay" hidden>
+    <div class="overlay-card">
+      <div class="overlay-emoji" aria-hidden="true">🁢</div>
+      <h2 id="pass-title">Pass the device</h2>
+      <p id="pass-text"></p>
+      <button id="ready-btn" class="btn primary big">I'm ready — show my hand</button>
+      <button id="pass-undo-btn" class="btn" hidden>Undo last move</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="setup-overlay" hidden>
+    <div class="overlay-card">
+      <h2>New match</h2>
+      <label class="field">Players
+        <span class="segmented" id="player-count">
+          <button data-count="2" class="seg active">2 players</button>
+          <button data-count="4" class="seg">4 players</button>
+        </span>
+      </label>
+      <div id="name-fields"></div>
+      <label class="field">Play to
+        <span class="segmented" id="target-select">
+          <button data-target="50" class="seg">50</button>
+          <button data-target="100" class="seg active">100</button>
+          <button data-target="150" class="seg">150</button>
+        </span>
+      </label>
+      <button id="start-btn" class="btn primary big">Deal the tiles</button>
+      <button id="setup-cancel" class="btn">Cancel</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="round-overlay" hidden>
+    <div class="overlay-card">
+      <h2 id="round-title"></h2>
+      <div id="round-body"></div>
+      <button id="next-round-btn" class="btn primary big">Next round</button>
+      <button id="rematch-btn" class="btn primary big" hidden>Rematch</button>
+    </div>
+  </div>
+
+  <dialog id="rules-dialog" class="dialog">
+    <h2>How to play</h2>
+    <div class="dialog-body">
+      <p><strong>Goal:</strong> be first to the match target (100 by default) by winning rounds.</p>
+      <p><strong>Deal:</strong> everyone gets 7 tiles from the double-six set (28 tiles). With 2 players the rest form the boneyard; with 4 players there is no boneyard. Hands stay hidden — a pass screen covers the device between turns.</p>
+      <p><strong>Play:</strong> the round starter leads any tile. On your turn, tap a glowing tile, then tap the left or right end it should attach to. The touching numbers must match. Doubles sit crosswise.</p>
+      <p><strong>Stuck?</strong> If nothing matches, draw from the boneyard one tile at a time until you can play. No boneyard (or it runs out) means you pass.</p>
+      <p><strong>Scoring a round:</strong> play your last tile (“domino!”) and you score every pip left in everyone else's hand. If the chain blocks and everyone passes, the lowest pip count in hand wins the difference between the other hands and their own. A tie for lowest scores nobody.</p>
+      <p><strong>Teaching tips:</strong> shed heavy tiles early, keep a spread of numbers so you rarely draw, and watch which numbers are already gone — there are only seven of each. Playing a number your opponent just passed on is a free repeat turn for them to draw.</p>
+      <p><strong>Undo</strong> works once, only before the next player reveals their hand — no take-backs after peeking.</p>
+      <h3>Install on your phone</h3>
+      <p>Android: tap <em>Install app</em> when offered, or use the browser menu. iPhone/iPad Safari: tap Share, then <em>Add to Home Screen</em>. Desktop Chrome/Edge: use the install icon in the address bar. Installed, Dominoes opens full-screen, works offline, and stats stay on your device.</p>
+    </div>
+    <button class="btn primary" data-close>Got it</button>
+  </dialog>
+
+  <dialog id="stats-dialog" class="dialog">
+    <h2>Statistics</h2>
+    <div class="dialog-body" id="stats-body"></div>
+    <button class="btn" id="clear-stats">Clear stats</button>
+    <button class="btn primary" data-close>Close</button>
+  </dialog>
+
+  <script type="module" src="src/app.js?v=20261223-dom001"></script>
+  <script src="src/pwa.js?v=20261223-dom001"></script>
+</body>
+</html>
